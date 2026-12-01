@@ -813,10 +813,10 @@ html th { background: var(--panel); }
       groups.push(["趨勢模板通過", SC.tt_pass.filter(r => D.stocks[r.code] && D.stocks[r.code].rs > SC.rs_min).sort((a, b) => D.stocks[b.code].rs - D.stocks[a.code].rs).map(r => tv(r.code))]);
     }
     const pat = groups.slice(0, 3).filter(g => g[1].length);           // VCP、COH、HTF
-    const all = pat.map(([n, cs]) => `###${n},${cs.join(",")}`).join(",");
+    const all = [...new Set(pat.flatMap(g => g[1]))].join(",");
     const nAll = pat.reduce((a, g) => a + g[1].length, 0);
     return `<section class="panel"><h2>TradingView 代碼<small>上市標 TWSE、上櫃標 TPEX</small></h2>
-      <p class="muted" style="font-size:13px;margin:0 0 10px">複製後貼到 TradingView 觀察清單的「新增商品」欄位。「VCP＋COH＋HTF」一次複製三種型態，含 ### 分組標題，貼上會自動依型態分組。</p>
+      <p class="muted" style="font-size:13px;margin:0 0 10px">複製後貼到 TradingView 觀察清單的「新增商品」欄位。「VCP＋COH＋HTF」一次複製三種型態的全部代碼，不分組。</p>
       <div class="tvb"><div class="tvh"><b>VCP＋COH＋HTF</b><span class="muted num">${nAll}</span><button class="btn" data-copy="tvall">一次複製</button></div><textarea class="tv" id="tvall" rows="3" readonly>${esc(all || "今天沒有符合的型態")}</textarea></div>
       ${groups.map(([n, cs], i) => `<div class="tvb"><div class="tvh"><b>${esc(n)}</b><span class="muted num">${cs.length}</span><button class="btn" data-copy="tv${i}">複製</button></div><textarea class="tv" id="tv${i}" rows="2" readonly>${esc(cs.join(","))}</textarea></div>`).join("")}
     </section>`;
