@@ -1,5 +1,6 @@
 <meta charset="utf-8">
 <title>台股動能交易工具</title>
+<meta name="claude:search" content="台股動能選股工具：依 VCP、COH、HTF 型態列出每日篩選清單與今日新增股票，並提供 RS 排名、細分族群、抗跌股、處置股查詢，以及停損與張數計算。附 K 線圖卡片與 TradingView 代碼複製，iPhone 股市風格。">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -688,7 +689,7 @@ html th { background: var(--panel); }
 
   // ================= 篩選清單（VCP／COH／HTF）=================
   let SC = null, SCMAP = {}, screenSub = "VCP", minBonus = 0;
-  const PAT_NAMES = { VCP: "VCP", COH: "COH", HTF: "HTF", IPO: "新股", TT: "趨勢模板通過" };
+  const PAT_NAMES = { VCP: "VCP", COH: "COH", HTF: "HTF", NEW: "今日新增", TT: "趨勢模板通過" };
   function leaderInfo(code) {
     // 族群領導股：所屬族群（細分族群或官方產業）是強勢族群，而且在族群內屬第一梯隊
     const s = D.stocks[code];
@@ -719,18 +720,19 @@ html th { background: var(--panel); }
     for (const it of SC.items) {
       const s = D.stocks[it.code];
       const rs = s ? s.rs : null;
-      const req = [["RS", rs != null && rs > SC.rs_min, rs == null ? "沒有 RS 排名（新股未滿 3 個月或停牌）" : `RS ${rs} ${rs > SC.rs_min ? ">" : "≤"} ${SC.rs_min}`], ...it.req];
+      const req = [["RS", rs != null && rs > SC.rs_min, rs == null ? "沒有 RS 排名（上市未滿 3 個月或停牌）" : `RS ${rs} ${rs > SC.rs_min ? ">" : "≤"} ${SC.rs_min}`], ...it.req];
       const lead = leaderInfo(it.code);
       const bonus = [...it.bonus, ["族群領導股", lead[0], lead[1]]];
       it.rs = rs; it.req2 = req; it.bonus2 = bonus;
       it.listed = req.every(r => r[1]);
+      it.isNew = !!(it.listed && SC.prev && !(it.code in SC.prev.listed));   // 前一個交易日不在任何型態清單
       it.bn = bonus.filter(b => b[2] !== undefined && b[1] === true).length;
       SCMAP[it.code] = it;
     }
   }
   const mark = b => b === true ? "✓" : b === false ? "✗" : "—";
   function listOf(sub) {
-    const arr = SC.items.filter(it => it.listed && (sub === "IPO" ? it.track === "新股" : it.track !== "新股" && it.pattern === sub));
+    const arr = SC.items.filter(it => it.listed && (sub === "NEW" ? it.isNew : it.pattern === sub));
     return arr.sort((a, b) => b.bn - a.bn || (b.rs || 0) - (a.rs || 0));
   }
   function scard(it) {
@@ -739,7 +741,7 @@ html th { background: var(--panel); }
     return `<article class="scard" data-bn="${it.bn}">
       <div class="hd"><span class="nm">${esc(it.name)}</span><span class="cd">${it.code}</span><span class="ind">${esc(it.market)}・${esc(it.industry)}</span>
         <span class="bn"><small>加分</small>${it.bn}<small>/${it.bonus2.length}</small></span></div>
-      <div class="row"><span class="ptag">${it.pattern}</span>${it.track === "新股" ? '<span class="ptag ipo">新股</span>' : ""}
+      <div class="row"><span class="ptag">${it.pattern}</span>${it.isNew ? '<span class="ptag ipo">今日新增</span>' : ""}${it.track === "新股" ? '<span class="ptag">上市未滿一年</span>' : ""}
         <span class="ptag ${it.status === "已突破" ? "br" : ""}">${it.status}</span>
         <button class="linkbtn" data-calc="${it.code}">算停損／張數</button><button class="linkbtn" data-code="${it.code}">RS →</button></div>
       <div class="row"><span class="lbl">必要：</span>${req}</div>
@@ -752,7 +754,7 @@ html th { background: var(--panel); }
   }
   function renderScreen() {
     if (!SC) { main.innerHTML = `<section class="panel"><h2>篩選清單資料載入失敗</h2><p class="muted">讀不到 screener.json。RS 與族群功能仍可使用。</p></section>`; return; }
-    const subs = ["VCP", "COH", "HTF", "IPO"];
+    const subs = ["VCP", "COH", "HTF", "NEW"];
     const counts = Object.fromEntries(subs.map(k => [k, listOf(k).length]));
     const ttRows = SC.tt_pass.filter(r => D.stocks[r.code] && D.stocks[r.code].rs > SC.rs_min).sort((a, b) => D.stocks[b.code].rs - D.stocks[a.code].rs);
     let body;
@@ -767,7 +769,11 @@ html th { background: var(--panel); }
       }).join("")}</tbody></table></div>`;
     } else {
       const arr = listOf(screenSub).filter(it => it.bn >= minBonus);
-      body = arr.length ? `<div class="cards">${arr.map(scard).join("")}</div>` : `<div class="empty">今日沒有符合條件的 ${PAT_NAMES[screenSub]}</div>`;
+      body = arr.length ? `<div class="cards">${arr.map(scard).join("")}</div>` : `<div class="empty">${screenSub !== "NEW" ? `今日沒有符合條件的 ${PAT_NAMES[screenSub]}` : !SC.prev ? "還沒有前一個交易日的清單可以比對" : listOf("NEW").length ? "今日新增的股票都低於最少加分" : `${mdd(SC.as_of)} 沒有新增的股票`}</div>`;
+      if (screenSub === "NEW" && SC.prev) {
+        const now = new Set(SC.items.filter(it => it.listed).map(it => it.code)), gone = Object.keys(SC.prev.listed).filter(c => !now.has(c)).length;
+        body = `<p class="dmeta" style="margin:0">${mdd(SC.as_of)} 在 VCP、COH、HTF 清單裡，而且前一個交易日 ${mdd(SC.prev.as_of)} 沒有出現的股票。前一日在、這天掉出清單的有 ${gone} 檔。</p>` + body;
+      }
     }
     main.innerHTML = `<section class="panel">
       <h2>型態篩選<small>篩選資料日 ${SC.as_of}・RS 資料日 ${D.as_of}・掃描 ${SC.scanned.toLocaleString()} 檔</small></h2>
@@ -778,7 +784,7 @@ html th { background: var(--panel); }
     </section>
     ${body}
     <section class="guide" aria-label="篩選說明">
-      <section><h3>排序與歸類</h3><ul><li>加分多的排前面，同分比 RS</li><li>同一檔符合多種型態時，原則上依 HTF → VCP → COH 歸類；但旗桿後的整理已收縮 3 次以上歸 VCP，整理本身是夠圓的杯子（U 型度 ≥ 45%）歸 COH</li>
+      <section><h3>排序與歸類</h3><ul><li>加分多的排前面，同分比 RS</li><li><b>今日新增</b>　今天在清單裡、前一個交易日不在任何型態清單的股票；只是換型態（例如 VCP 變 COH）不算</li><li>同一檔符合多種型態時，原則上依 HTF → VCP → COH 歸類；但旗桿後的整理已收縮 3 次以上歸 VCP，整理本身是夠圓的杯子（U 型度 ≥ 45%）歸 COH</li>
         <li><b>VCP</b>　橫盤收縮至少 3 次：型態內高點不超過起點 3%，低點墊高；反彈沒回到型態高點 12% 內的小波動不算一次收縮，平均每段不到 4 天的算震盪；第一段下跌超過 4 週、或右側漲回起點後只小幅拉回的，歸 COH</li>
         <li><b>COH</b>　杯深 18–50%、杯身 3 週～約 10 個月；不到 5 週的小杯子要夠圓、夠對稱；一定要有柄：拉回 ≥ 6%，或拉回 ≥ 4% 且至少 5 天；只有 1 天的柄，杯子要夠圓，柄的低點在杯子 40% 高度以上（很圓的杯子可以更低）</li>
         <li><b>HTF</b>　旗桿約 1 個月內漲 ≥ 40%，且比起漲前一年的高點再高 25% 以上；旗形最長約 5 週、回檔 ≤ 20%（旗形 10 天內可到 25%）；旗桿起漲前已大漲一倍、旗形又超過 10 天的是延續漲勢、不算；突破後漲超過 10% 或超過 10 天就算結束</li></ul></section>
@@ -809,7 +815,7 @@ html th { background: var(--panel); }
     const tv = c => (D.stocks[c] ? (D.stocks[c].m === "twse" ? "TWSE:" : "TPEX:") : ((SCMAP[c] && SCMAP[c].market === "上櫃") ? "TPEX:" : "TWSE:")) + c;
     const groups = [];
     if (SC) {
-      for (const k of ["VCP", "COH", "HTF", "IPO"]) groups.push([PAT_NAMES[k], listOf(k).map(it => tv(it.code))]);
+      for (const k of ["VCP", "COH", "HTF", "NEW"]) groups.push([PAT_NAMES[k], listOf(k).map(it => tv(it.code))]);
       groups.push(["趨勢模板通過", SC.tt_pass.filter(r => D.stocks[r.code] && D.stocks[r.code].rs > SC.rs_min).sort((a, b) => D.stocks[b.code].rs - D.stocks[a.code].rs).map(r => tv(r.code))]);
     }
     const pat = groups.slice(0, 3).filter(g => g[1].length);           // VCP、COH、HTF
@@ -912,7 +918,7 @@ html th { background: var(--panel); }
     const dots = x.marks.map(m => `<i class="${m ? "on" : "off"}">${m ? "●" : "○"}</i>`).join("");
     const sub = [`比${s.m === "tpex" ? "櫃買" : "加權"}${x.rel >= 0 ? "強" : "弱"} ${(Math.abs(x.rel) * 100).toFixed(1)}%`,
       x.rs != null ? `RS ${x.rs}` : null, `距 52 週高 ${pct1(s.oh)}`].filter(Boolean).join("・");
-    const pat = it && it.listed ? `<span class="pbtag pat">${it.track === "新股" ? "新股・" : ""}${it.pattern}・${esc(it.status)}・加分 ${it.bn}</span>` : "";
+    const pat = it && it.listed ? `<span class="pbtag pat">${it.isNew ? "今日新增・" : ""}${it.pattern}・${esc(it.status)}・加分 ${it.bn}</span>` : "";
     return `<li data-code="${s.c}" style="cursor:pointer"><span class="rk">${i + 1}</span><button class="who" data-code="${s.c}"><b>${esc(s.n)}</b><span class="num">${s.c}</span>${pat}${s.nh ? '<span class="pbtag nh">近 5 日創新高</span>' : ""}
         <span class="g">${grp}</span><span class="s">${esc(sub)}</span></button>
       <span class="pct"><span class="v ${x.r > 0 ? "up" : x.r < 0 ? "down" : ""}">${pct1(x.r)}</span><span class="x dots" title="最近 ${K} 次回檔是否抗跌（舊→新）">${dots}</span></span></li>`;

@@ -112,6 +112,11 @@ jobs:
           cp output/site/screener.json ../site/screener.json
           [ -f output/site/pullback.json ] && cp output/site/pullback.json ../site/pullback.json || true
 
+      - name: 標記今日新增
+        if: steps.screener.outcome == 'success'
+        continue-on-error: true
+        run: python screener/mark_new.py
+
       - name: 處置股（每次都更新）
         id: disposal
         continue-on-error: true

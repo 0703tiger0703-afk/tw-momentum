@@ -699,7 +699,7 @@ def checklist(d, rec, pat, res, cfg, index_close=None):
     bs = int(res["base_start"])
     idx = d.index
     req, bonus = {}, {}
-    req["趨勢模板"] = (True, "新股條件" if rec["track"] == "新股" else "1–7 條全過")
+    req["趨勢模板"] = (True, "上市未滿一年，改用新上市條件" if rec["track"] == "新股" else "1–7 條全過")
     if cfg.get("rs_gate_here", True):
         req["RS"] = (True, f"RS {rec['RS']:.0f} > {cfg['tt_min_rs']}")
 
