@@ -1,0 +1,27 @@
+name: 定時－晚上
+
+# 提早排隊（台北 15:17、16:47、18:17），等到台北 20:55 再叫 daily.yml
+on:
+  schedule:
+    - cron: "17 7 * * 1-5"
+    - cron: "47 8 * * 1-5"
+    - cron: "17 10 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: clock-evening
+  cancel-in-progress: false
+
+jobs:
+  clock:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash .github/scripts/clock.sh "20:55"
