@@ -3,6 +3,9 @@ name: 每日更新
 on:
   schedule:
     - cron: "*/15 6-10 * * 1-5"   # 台北 14:00–18:45 每 15 分鐘檢查一次（GitHub 排程可能延遲）
+  push:                          # Claude 排程推送這個檔＝立刻執行（GitHub 自己的定時常延遲 6–20 小時）
+    branches: [main]
+    paths: [".github/run-now.txt"]
   workflow_dispatch:
     inputs:
       force:
