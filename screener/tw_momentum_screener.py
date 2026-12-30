@@ -1164,12 +1164,30 @@ def write_site_json(results, cfg, day, chart_map, n_scanned):
            "close": J(r["close"]), "below_high": J(r["below_high"]), "track": r["track"],
            "shape": r.get("shape")} for r in results]
     out = {"as_of": day, "generated_at": f"{pd.Timestamp.now():%Y-%m-%d %H:%M}", "scanned": int(n_scanned),
-           "rs_min": cfg["tt_min_rs"], "items": items, "tt_pass": tt}
+           "rs_min": cfg["tt_min_rs"], "items": items, "tt_pass": tt, "prev": load_prev_list(day, cfg)}
     site = Path(cfg["output_dir"]) / "site"
     site.mkdir(parents=True, exist_ok=True)
     import json
     (site / "screener.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"[輸出] 網站資料 {site / 'screener.json'}（{len(items)} 檔型態候選、{len(tt)} 檔通過趨勢模板）")
+
+
+def load_prev_list(day, cfg):
+    """前一個交易日的篩選清單（網站「今日新增」用）。GitHub 上由 mark_new.py 維護紀錄；
+    在 Mac 上跑時本機沒有紀錄，改從公開 repo 讀。讀不到就回傳 None，不影響篩選。"""
+    try:
+        p = Path(cfg["cache_dir"]) / "listed_history.json"
+        if p.exists():
+            import json
+            hist = json.loads(p.read_text(encoding="utf-8"))
+        else:
+            import pullback as PBM
+            hist = PBM._get("https://raw.githubusercontent.com/0703tiger0703-afk/tw-momentum/main/screener/cache/listed_history.json")
+        before = [k for k in sorted(hist) if k < day]
+        return {"as_of": before[-1], "listed": hist[before[-1]]} if before else None
+    except Exception as e:
+        print(f"[今日新增] 讀不到前一日清單：{e!r}")
+        return None
 
 
 # =============================================================================
