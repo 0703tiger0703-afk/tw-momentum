@@ -1,14 +1,14 @@
 {
- "run_at": "2026-12-31 16:58",
+ "run_at": "2026-12-31 21:56",
  "steps": {
   "rs": "success",
   "screener": "success",
   "disposal": "success"
  },
  "as_of": {
-  "data": "2026-12-30",
-  "screener": "2026-12-30",
-  "pullback": "2026-12-30",
+  "data": "2026-12-31",
+  "screener": "2026-12-31",
+  "pullback": "2026-12-31",
   "disposal": "2026-12-31"
  },
  "pullback_error": null,
@@ -17,14 +17,14 @@
   "",
   "1 Failed download:",
   "['^TWOII']: possibly delisted; no timezone found",
-  "  已下載 1999/1999",
-  "[分析] 資料日 2026-12-30｜掃描 1994 檔｜趨勢模板通過 71｜新股通過 4",
-  "[輸出] output/2026-12-30/動能篩選_2026-12-30.xlsx",
-  "[輸出] 19 張 K 線圖 → output/2026-12-30/charts",
-  "[輸出] 網站資料 output/site/screener.json（19 檔型態候選、75 檔通過趨勢模板）",
-  "[輸出] 抗跌股 output/site/pullback.json（最近回檔 2026-12-21～2026-12-30 加權 -1.1%，648 檔）"
+  "  已下載 1998/1998",
+  "[分析] 資料日 2026-12-31｜掃描 1993 檔｜趨勢模板通過 74｜新股通過 4",
+  "[輸出] output/2026-12-31/動能篩選_2026-12-31.xlsx",
+  "[輸出] 21 張 K 線圖 → output/2026-12-31/charts",
+  "[輸出] 網站資料 output/site/screener.json（21 檔型態候選、78 檔通過趨勢模板）",
+  "[輸出] 抗跌股 output/site/pullback.json（最近回檔 2026-12-21～2026-12-31 加權 -1.7%，648 檔）"
  ],
- "disposal_run_at": "2026-12-31 16:58",
+ "disposal_run_at": "2026-12-31 21:56",
  "note": "官方今天的收盤資料還沒公布，主資料下次再試",
- "main_run_at": "2026-12-30 15:17"
+ "main_run_at": "2026-12-31 21:56"
 }
