@@ -1,5 +1,5 @@
 {
- "run_at": "2026-12-31 07:59",
+ "run_at": "2026-12-31 16:58",
  "steps": {
   "rs": "success",
   "screener": "success",
@@ -9,7 +9,7 @@
   "data": "2026-12-30",
   "screener": "2026-12-30",
   "pullback": "2026-12-30",
-  "disposal": "2026-12-30"
+  "disposal": "2026-12-31"
  },
  "pullback_error": null,
  "screener_log_tail": [
@@ -24,7 +24,7 @@
   "[輸出] 網站資料 output/site/screener.json（19 檔型態候選、75 檔通過趨勢模板）",
   "[輸出] 抗跌股 output/site/pullback.json（最近回檔 2026-12-21～2026-12-30 加權 -1.1%，648 檔）"
  ],
- "disposal_run_at": "2026-12-31 07:59",
+ "disposal_run_at": "2026-12-31 16:58",
  "note": "官方今天的收盤資料還沒公布，主資料下次再試",
  "main_run_at": "2026-12-30 15:17"
 }
